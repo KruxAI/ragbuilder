@@ -104,6 +104,15 @@ connection = PGVECTOR_CONNECTION_STRING
 collection_name = '{index_name}'
 c = PGVector(embeddings=embedding,collection_name=collection_name,connection=connection,use_jsonb=True)"""
         import_string = f"""from langchain_postgres.vectorstores import PGVector"""
+    elif db_type == "flooDB":
+        # Floo (https://getfloo.com) provides managed Postgres with pgvector
+        # enabled, so it is used through the same LangChain PGVector store as
+        # the generic "pgvector" branch, pointed at the Floo connection string
+        # (FLOO_PGVECTOR_CONNECTION_STRING) instead of a self-hosted database.
+        logger.info("Floo DB Loaded")
+        logger.info(f"Floo DB Index Created {index_name}")
+        code_string= f"""c = PGVector.from_documents(documents=splits, embedding=embedding, collection_name='{index_name}', connection=FLOO_PGVECTOR_CONNECTION_STRING, use_jsonb=True)"""
+        import_string = f"""from langchain_postgres.vectorstores import PGVector"""
     else:
         raise ValueError(f"Unsupported db_type: {db_type}. Supported types are singleStoreDB, 'chromaDB', 'pineconeDB' and 'faissDB'.")
     return {'code_string':code_string,'import_string':import_string}

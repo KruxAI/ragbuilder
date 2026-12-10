@@ -81,6 +81,7 @@ class VectorDatabase(str, Enum):
     QDRANT = "qdrant"
     MILVUS = "milvus"
     PGVECTOR = "pgvector"
+    FLOO = "floo"
     ELASTICSEARCH = "elasticsearch"
     CUSTOM = "custom"
 
@@ -180,6 +181,8 @@ VECTORDB_MAP = {
     VectorDatabase.QDRANT: lazy_load("langchain_qdrant", "QdrantVectorStore"),
     VectorDatabase.MILVUS: lazy_load("langchain_milvus", "Milvus"),
     VectorDatabase.PGVECTOR: lazy_load("langchain_postgres", "PGVector"),
+    # Floo is managed Postgres with pgvector enabled, served through PGVector.
+    VectorDatabase.FLOO: lazy_load("langchain_postgres", "PGVector"),
     VectorDatabase.ELASTICSEARCH: lazy_load("langchain-elasticsearch", "ElasticsearchStore"),
 }
 
@@ -397,6 +400,17 @@ COMPONENT_ENV_REQUIREMENTS = {
     },
     VectorDatabase.PGVECTOR: {
         "required": ["PGVECTOR_CONNECTION_STRING"],
+        "optional": [],
+        "packages": [
+            _PkgSpec("langchain-postgres"),
+            _PkgSpec("psycopg2-binary"),
+            _PkgSpec("pgvector")
+        ]
+    },
+    VectorDatabase.FLOO: {
+        # Floo (https://getfloo.com) is the hosted Postgres option: point this
+        # at the connection string of a Floo Postgres database (pgvector on).
+        "required": ["FLOO_PGVECTOR_CONNECTION_STRING"],
         "optional": [],
         "packages": [
             _PkgSpec("langchain-postgres"),
