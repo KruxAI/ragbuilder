@@ -52,6 +52,7 @@ load_dotenv()
 # Get the database URL from the environment variable
 SINGLESTOREDB_URL = os.getenv("SINGLESTOREDB_URL")
 PGVECTOR_CONNECTION_STRING = os.getenv("PGVECTOR_CONNECTION_STRING")
+FLOO_PGVECTOR_CONNECTION_STRING = os.getenv("FLOO_PGVECTOR_CONNECTION_STRING")
 MILVUS_CONNECTION_STRING = os.getenv("MILVUS_CONNECTION_STRING")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL")
 import dotenv
@@ -462,7 +463,7 @@ class RagBuilderException(Exception):
                 | retry_if_exception_type(openai.RateLimitError)),
         before_sleep=before_sleep_log(logger, LOG_LEVEL)) 
 def _exec(code):
-    locals_dict={"os": os, "OLLAMA_BASE_URL": OLLAMA_BASE_URL, "MILVUS_CONNECTION_STRING": MILVUS_CONNECTION_STRING, "PGVECTOR_CONNECTION_STRING": PGVECTOR_CONNECTION_STRING, "SINGLESTOREDB_URL": SINGLESTOREDB_URL}
+    locals_dict={"os": os, "OLLAMA_BASE_URL": OLLAMA_BASE_URL, "MILVUS_CONNECTION_STRING": MILVUS_CONNECTION_STRING, "PGVECTOR_CONNECTION_STRING": PGVECTOR_CONNECTION_STRING, "FLOO_PGVECTOR_CONNECTION_STRING": FLOO_PGVECTOR_CONNECTION_STRING, "SINGLESTOREDB_URL": SINGLESTOREDB_URL}
     exec(code, locals_dict, locals_dict)
     ragchain=locals_dict['rag_pipeline']()
     return ragchain
